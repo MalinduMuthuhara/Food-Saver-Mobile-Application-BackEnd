@@ -1,7 +1,7 @@
 import {Schema,model,Document}from 'mongoose'
 
 interface IUser extends Document{
-    customerName:string
+    userName:string
     phoneNumber:string
     email:string
     password:string
@@ -10,7 +10,7 @@ interface IUser extends Document{
 
 const userSchema = new Schema<IUser>(
     {
-        customerName:{
+        userName:{
             type:String,
             required:true,
             trim:true
