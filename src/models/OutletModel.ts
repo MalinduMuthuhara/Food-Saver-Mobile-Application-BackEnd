@@ -74,13 +74,11 @@ const outletSchema = new Schema<IOutlet>(
                     'Ratnapura',
                     'Trincomalee',
                     'Vavuniya'
-                ],
-
-               
+                ],       
         },
         address:{
             type:String,
-            requred:true,
+            required:true,
             trim:true
         }
 
