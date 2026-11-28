@@ -5,7 +5,7 @@ import FoodItemModel from '../models/FoodItemModel'
 export const createFoodItem = async(req:Request,res:Response)=>{
     try{
         const{outletId,foodName,originalPrice,discountPrice,quantity,expireDate}=req.body
-        if(!outletId || !foodName || !quantity|| !expireDate ||originalPrice===null || originalPrice===undefined || originalPrice<=0 || discountPrice===undefined || discountPrice<0){
+        if(!outletId || !foodName || !quantity||quantity<0 || !expireDate ||originalPrice===null || originalPrice===undefined || originalPrice<=0 || discountPrice===undefined || discountPrice<0 || discountPrice==null){
             return res.status(400).json({
                 message:'Please Fill All Feilds',
             })
@@ -23,6 +23,48 @@ export const createFoodItem = async(req:Request,res:Response)=>{
     }catch(error){
         return res.status(500).json({
             message:'Failed To Create FoodItem',
+            error
+        })
+    }
+}
+
+//Update FoodItem
+export const updateFoodItem = async(req:Request,res:Response)=>{
+    try{
+        const{outletId,foodName,originalPrice,discountPrice,quantity,expireDate}=req.body
+
+        if(!outletId || !foodName || !quantity|| quantity<0 || !expireDate ||originalPrice===null || originalPrice===undefined || originalPrice<=0 || discountPrice===undefined || discountPrice<0 || discountPrice==null){
+            return res.status(400).json({
+                message:'Please Fill All Feilds',
+            })
+        }
+        if(discountPrice >0 && discountPrice>=originalPrice){
+            return res.status(400).json({
+                message:'Discount Price Should Less Than Original Price'
+            })
+        }
+
+
+        const foodItem = await FoodItemModel.findByIdAndUpdate(
+            req.params.foodItemId,
+            {outletId,foodName,originalPrice,discountPrice,quantity,expireDate},
+            {new:true,runValidators:true}
+
+        )
+        if(!foodItem){
+            return res.status(404).json({
+                message:'Cannot Find Food Item',
+            })
+        }
+
+        return res.status(200).json({
+            message:'Food Item Updated Successfully',
+            body:foodItem
+        })
+
+    }catch(error){
+        return res.status(500).json({
+            message:'Failed To Update FoodItem',
             error
         })
     }
