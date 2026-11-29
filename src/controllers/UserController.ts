@@ -1,5 +1,6 @@
 import{Request,Response}from'express'
 import UserModel from'../models/UserModel'
+import bcrypt from 'bcrypt'
 
 //Crete User
 export const createUser = async(req:Request,res:Response)=>{
@@ -10,7 +11,9 @@ export const createUser = async(req:Request,res:Response)=>{
                 message:'Please Fill All Fields',
             })
         }
-        const user = await UserModel.create({userName,phoneNumber,email,password})
+        const hashedPassword = await bcrypt.hash(password,12)
+
+        const user = await UserModel.create({userName,phoneNumber,email,password:hashedPassword})
 
         return res.status(201).json({
             message:'User Created Successfully',
@@ -33,9 +36,12 @@ export const updateUser = async(req:Request,res:Response)=>{
                 message:'Please Fill All Fields',
             })
         }
+
+        const hashedPassword = await bcrypt.hash(password,12)
+
         const user = await UserModel.findByIdAndUpdate(
             req.params.userId,
-            {userName,phoneNumber,email,password},
+            {userName,phoneNumber,email,password:hashedPassword},
             {new:true,runValidators:true,}
 
         )
