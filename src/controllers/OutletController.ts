@@ -79,7 +79,7 @@ export const deleteOutlet = async(req:Request,res:Response)=>{
 }
 
 //Get Outlets
-export const getOutlets = async(req:Request,res:Response)=>{
+export const getOutlets = async(_req:Request,res:Response)=>{
     try{
         const outlets = await OutletModel.find().sort({
             createdAt:-1

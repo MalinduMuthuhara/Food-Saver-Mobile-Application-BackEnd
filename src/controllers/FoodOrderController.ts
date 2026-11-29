@@ -79,7 +79,7 @@ export const deleteFoodOrder = async(req:Request,res:Response)=>{
 }
 
 //Get Food Orders
-export const getFoodOrders = async(req:Request,res:Response)=>{
+export const getFoodOrders = async(_req:Request,res:Response)=>{
     try{
         const foodOrders = await FoodOrderModel.find().sort({
             createdAt:-1

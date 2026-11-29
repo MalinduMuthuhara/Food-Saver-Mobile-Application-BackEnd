@@ -80,7 +80,7 @@ export const deleteUser = async(req:Request,res:Response)=>{
 }
 
 //Get All Users
-export const getUsers = async(req:Request,res:Response)=>{
+export const getUsers = async(_req:Request,res:Response)=>{
     try{
         const users = await UserModel.find().sort({
             createdAt:-1
