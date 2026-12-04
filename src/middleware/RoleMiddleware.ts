@@ -1,27 +1,29 @@
-import {Request,Response,NextFunction } from 'express'
+import { Request, Response, NextFunction } from 'express'
 
-interface AuthRequest extends Request {
+interface AuthenticatedRequest extends Request {
     user?: {
-        role: 'ADMIN' | 'CUSTOMER'
+        userId: string
+        role: 'CUSTOMER'|'ADMIN'
     }
 }
 
-// Check User Role
-export const authorizeRoles = (...allowedRoles: ('ADMIN' | 'CUSTOMER')[]) => {
-    return (req: AuthRequest, res: Response, next: NextFunction): void => {
+export const authorizeRoles = (
+    ...allowedRoles: ('CUSTOMER' | 'EMPLOYEE' | 'ADMIN')[]
+) => {
+    return (req: Request, res: Response, next: NextFunction) => {
 
-        if (!req.user) {
-            res.status(401).json({
-                message: 'Authentication Required! Please Login To The System'
+        const authenticatedReq = req as AuthenticatedRequest
+
+        if (!authenticatedReq.user) {
+            return res.status(401).json({
+                message: 'Please Login First'
             })
-            return
         }
 
-        if (!allowedRoles.includes(req.user.role)) {
-            res.status(403).json({
-                message: 'You Do Not Have Permission To See This'
+        if (!allowedRoles.includes(authenticatedReq.user.role)) {
+            return res.status(403).json({
+                message: 'You Do Not Have Permission'
             })
-            return
         }
 
         next()

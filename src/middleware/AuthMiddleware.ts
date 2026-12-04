@@ -1,52 +1,59 @@
-import {Request,Response,NextFunction } from 'express'
-import jwt from 'jsonwebtoken'
+import { Request, Response, NextFunction } from 'express'
+import jwt,{JwtPayload} from 'jsonwebtoken'
 
-// Authenticate User
-export const authenticateToken = (req: Request,res: Response,next: NextFunction): void => {
+export interface AuthenticatedRequest extends Request {
+    user?: {
+        userId: string
+        role: 'CUSTOMER' | 'EMPLOYEE' | 'ADMIN'
+    }
+}
+
+export const authenticateToken = (req: Request,res: Response,next: NextFunction) => {
     try {
-        const authHeader = req.headers['authorization']
+        const authHeader = req.headers.authorization
 
         if (!authHeader || !authHeader.startsWith('Bearer ')) {
-            res.status(401).json({
+            return res.status(401).json({
                 message: 'Access Token Required'
             })
-            return
         }
 
         const token = authHeader.split(' ')[1]
-        const secret = process.env.JWT_SECRET
+        const jwtSecret = process.env.JWT_SECRET
 
-        if (!token || !secret) {
-            res.status(500).json({
-                message: 'JWT Secret Not Configured'
+        if (!token || !jwtSecret) {
+            return res.status(401).json({
+                message: 'Invalid Authentication'
             })
-            return
         }
 
-        const decoded = jwt.verify(token, secret)
+        const decoded = jwt.verify(token, jwtSecret)
 
         if (
             typeof decoded === 'string' ||
-            !decoded.userId ||
-            !decoded.role
+            !('userId' in decoded) ||
+            !('role' in decoded) ||
+            typeof decoded.userId !== 'string' ||
+            !['CUSTOMER', 'EMPLOYEE', 'ADMIN'].includes(decoded.role as string)
         ) {
-            res.status(401).json({
+            return res.status(401).json({
                 message: 'Invalid Token'
             })
-            return
         }
 
-        ;(req as any).user = {
+        const authenticatedReq = req as AuthenticatedRequest
+
+        authenticatedReq.user = {
             userId: decoded.userId,
-            role: decoded.role
+            role: decoded.role as 'CUSTOMER'|'ADMIN'
         }
 
         next()
 
     } catch (error) {
-        res.status(401).json({
-            message: 'Invalid Or Expired Token'
+        return res.status(401).json({
+            message: 'Invalid or Expired Token'
         })
-        return
     }
 }
+

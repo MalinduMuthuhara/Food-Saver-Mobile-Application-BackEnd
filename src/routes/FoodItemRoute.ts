@@ -6,11 +6,16 @@ import{
     getFoodItems
 }from'../controllers/FoodItemController'
 
+import { authenticateToken } from '../middleware/AuthMiddleware'
+import { authorizeRoles } from '../middleware/RoleMiddleware'
+
+
+
 const router = Router()
 
-router.post('/',createFoodItem)
-router.put('/:foodItemId',updateFoodItem)
-router.delete('/:foodItemId',deleteFoodItem)
-router.get('/',getFoodItems)
+router.post('/',authenticateToken,authorizeRoles('ADMIN'),createFoodItem)
+router.put('/:foodItemId',authenticateToken,authorizeRoles('ADMIN','CUSTOMER'),updateFoodItem)
+router.delete('/:foodItemId',authenticateToken,authorizeRoles('ADMIN'),deleteFoodItem)
+router.get('/',authenticateToken,authorizeRoles('ADMIN','CUSTOMER'),getFoodItems)
 
 export default router

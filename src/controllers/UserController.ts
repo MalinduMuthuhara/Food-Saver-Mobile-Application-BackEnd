@@ -20,7 +20,12 @@ export const createUser = async(req:Request,res:Response)=>{
             message:'User Created Successfully',
             body:user
         })
-    }catch(error){
+    }catch(error:any){
+        if(error.code === 11000){
+            return res.status(409).json({
+                message:'Email Already Registered'
+            })
+        }
         return res.status(500).json({
             message:'Failed To Create User',
             error
