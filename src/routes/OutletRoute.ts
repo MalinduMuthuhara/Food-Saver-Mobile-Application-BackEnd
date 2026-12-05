@@ -7,11 +7,14 @@ import{
     getOutlets
 }from'../controllers/OutletController'
 
+import { authenticateToken } from '../middleware/AuthMiddleware'
+import { authorizeRoles } from '../middleware/RoleMiddleware'
+
 const router = Router()
 
-router.post('/',createOutlet)
-router.put('/:outletId',updateOutlet)
-router.delete('/:outletId',deleteOutlet)
-router.get('/',getOutlets)
+router.post('/',authenticateToken,authorizeRoles('ADMIN'),createOutlet)
+router.put('/:outletId',authenticateToken,authorizeRoles('ADMIN'),updateOutlet)
+router.delete('/:outletId',authenticateToken,authorizeRoles('ADMIN'),deleteOutlet)
+router.get('/',authenticateToken,authorizeRoles('ADMIN'),getOutlets)
 
 export default router
