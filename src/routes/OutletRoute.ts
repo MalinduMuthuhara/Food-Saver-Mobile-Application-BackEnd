@@ -15,6 +15,6 @@ const router = Router()
 router.post('/',authenticateToken,authorizeRoles('ADMIN'),createOutlet)
 router.put('/:outletId',authenticateToken,authorizeRoles('ADMIN'),updateOutlet)
 router.delete('/:outletId',authenticateToken,authorizeRoles('ADMIN'),deleteOutlet)
-router.get('/',authenticateToken,authorizeRoles('ADMIN'),getOutlets)
+router.get('/',authenticateToken,authorizeRoles('ADMIN','CUSTOMER'),getOutlets)
 
 export default router
