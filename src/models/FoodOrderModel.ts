@@ -4,6 +4,7 @@ interface IFoodOrder extends Document{
     userId:Types.ObjectId
     itemId:Types.ObjectId
     quantity:number
+    unitPrice:number
     status:'RESERVED' | 'COLLECTED' | 'CANCELLED'
 }
 const foodOrderSchema = new Schema<IFoodOrder>(
@@ -27,6 +28,11 @@ const foodOrderSchema = new Schema<IFoodOrder>(
                 validator:Number.isInteger,
                 message:'Quantity Must Be A Number'
             }
+        },
+        unitPrice:{
+            type:Number,
+            required:true,
+            min:0
         },
         status:{
             type:String,

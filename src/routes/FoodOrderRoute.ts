@@ -1,16 +1,19 @@
 import{Router}from'express'
 import{
     createFoodOrder,
-    updateFoodOrder,
+    updateFoodOrderStatus,
     deleteFoodOrder,
     getFoodOrders
 }from'../controllers/FoodOrderController'
 
+import { authenticateToken } from '../middleware/AuthMiddleware'
+import { authorizeRoles } from '../middleware/RoleMiddleware'
+
 const router = Router()
 
-router.post('/',createFoodOrder)
-router.put('/:foodOrderId',updateFoodOrder)
-router.delete('/:foodOrderId',deleteFoodOrder)
-router.get('/',getFoodOrders)
+router.post('/',authenticateToken,authorizeRoles('CUSTOMER'),createFoodOrder)
+router.patch('/:foodOrderId/status',authenticateToken,authorizeRoles('ADMIN','CUSTOMER'),updateFoodOrderStatus)
+router.delete('/:foodOrderId',authenticateToken,authorizeRoles('ADMIN'),deleteFoodOrder)
+router.get('/',authenticateToken,authorizeRoles('ADMIN','CUSTOMER'),getFoodOrders)
 
 export default router

@@ -12,7 +12,7 @@ const validationMessage = (error: any): string | null => {
     return null
 }
 
-
+//Create Outlet
 export const createOutlet = async (req: Request, res: Response) => {
     try {
         const { outletName, outletType, district, address } = req.body
