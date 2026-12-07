@@ -7,6 +7,7 @@ interface IFoodItem extends Document{
     discountPrice:number
     quantity:number
     expireDate:Date
+    image?:string
 }
 
 const foodItemSchema = new Schema<IFoodItem>(
@@ -45,6 +46,9 @@ const foodItemSchema = new Schema<IFoodItem>(
         expireDate:{
             type:Date,
             required:true
+        },
+        image:{
+            type:String
         }
 
 

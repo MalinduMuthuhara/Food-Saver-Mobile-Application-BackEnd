@@ -5,11 +5,17 @@ import OutletModel from '../models/OutletModel'
 import FoodOrderModel from '../models/FoodOrderModel'
 import { AuthenticatedRequest } from '../middleware/AuthMiddleware'
 
-
 const validateFoodItemBody = (body: any) => {
     const { outletId, foodName, originalPrice, discountPrice, quantity, expireDate } = body
 
-    if (!outletId || !foodName || originalPrice === undefined || originalPrice === null || originalPrice === '' || discountPrice === undefined || discountPrice === null || discountPrice === '' ||quantity === undefined || quantity === null || quantity === '' ||!expireDate) {
+    if (
+        !outletId ||
+        !foodName ||
+        originalPrice === undefined || originalPrice === null || originalPrice === '' ||
+        discountPrice === undefined || discountPrice === null || discountPrice === '' ||
+        quantity === undefined || quantity === null || quantity === '' ||
+        !expireDate
+    ) {
         return { error: 'Please Fill All Fields' }
     }
 
@@ -34,11 +40,11 @@ const validateFoodItemBody = (body: any) => {
         return { error: 'Discount Price Cannot Be Negative' }
     }
 
-    if (discount > 0 && discount >= original) {
-        return { error: 'Discount Price Should Less Than Original Price' }
+    
+    if (discount > original) {
+        return { error: 'Discount Price Cannot Be Greater Than Original Price' }
     }
 
-   
     if (!Number.isInteger(qty) || qty < 0) {
         return { error: 'Quantity Must Be A Whole Number' }
     }
@@ -59,13 +65,41 @@ const validateFoodItemBody = (body: any) => {
     }
 }
 
-//Create FoodItem (ADMIN only)
+const MAX_IMAGE_LENGTH = 1_500_000
+const IMAGE_REGEX = /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/
+
+const validateImage = (image: unknown): { error?: string; value?: string | null } => {
+    if (image === undefined) {
+        return { value: undefined }
+    }
+    if (image === null || image === '') {
+        return { value: null }
+    }
+    if (typeof image !== 'string') {
+        return { error: 'Invalid Image' }
+    }
+    if (image.length > MAX_IMAGE_LENGTH) {
+        return { error: 'Image Is Too Large. Please Use A Smaller Photo' }
+    }
+    if (!IMAGE_REGEX.test(image)) {
+        return { error: 'Invalid Image. Send A JPEG, PNG Or WEBP Base64 Data URI' }
+    }
+    return { value: image }
+}
+
 export const createFoodItem = async (req: Request, res: Response) => {
     try {
         const result = validateFoodItemBody(req.body)
         if (result.error || !result.data) {
             return res.status(400).json({
                 message: result.error
+            })
+        }
+
+        const imageResult = validateImage(req.body.image)
+        if (imageResult.error) {
+            return res.status(400).json({
+                message: imageResult.error
             })
         }
 
@@ -76,7 +110,10 @@ export const createFoodItem = async (req: Request, res: Response) => {
             })
         }
 
-        const foodItem = await FoodItemModel.create(result.data)
+        const foodItem = await FoodItemModel.create({
+            ...result.data,
+            ...(typeof imageResult.value === 'string' ? { image: imageResult.value } : {})
+        })
         return res.status(201).json({
             message: 'FoodItem Successfully Created',
             body: foodItem
@@ -89,7 +126,7 @@ export const createFoodItem = async (req: Request, res: Response) => {
     }
 }
 
-//Update FoodItem (ADMIN only)
+//Update FoodItem 
 export const updateFoodItem = async (req: Request, res: Response) => {
     try {
         if (!isValidObjectId(req.params.foodItemId)) {
@@ -112,9 +149,23 @@ export const updateFoodItem = async (req: Request, res: Response) => {
             })
         }
 
+        const imageResult = validateImage(req.body.image)
+        if (imageResult.error) {
+            return res.status(400).json({
+                message: imageResult.error
+            })
+        }
+
+        const update: Record<string, any> = { ...result.data }
+        if (typeof imageResult.value === 'string') {
+            update.image = imageResult.value        
+        } else if (imageResult.value === null) {
+            update.$unset = { image: 1 }            
+        }                                           
+
         const foodItem = await FoodItemModel.findByIdAndUpdate(
             req.params.foodItemId,
-            result.data,
+            update,
             { new: true, runValidators: true }
         )
         if (!foodItem) {
@@ -144,7 +195,6 @@ export const deleteFoodItem = async (req: Request, res: Response) => {
             })
         }
 
-        // Reserve karapu (collect karanna thiyena) orders thiyenawanam delete karanna denne naha
         const activeOrder = await FoodOrderModel.exists({
             itemId: req.params.foodItemId,
             status: 'RESERVED'
@@ -173,7 +223,6 @@ export const deleteFoodItem = async (req: Request, res: Response) => {
     }
 }
 
-// ADMIN ta okkoma items. CUSTOMER ta pennanne stock thiyena, expire nowuna items witharai
 export const getFoodItems = async (req: Request, res: Response) => {
     try {
         const role = (req as AuthenticatedRequest).user?.role
