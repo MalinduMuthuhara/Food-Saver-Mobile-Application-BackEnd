@@ -1,16 +1,13 @@
 {
   "name": "food-saver-backend",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Food Saver Backend API",
+  "main": "dist/server.js",
   "scripts": {
     "build": "tsc",
     "dev": "tsx watch src/server.ts",
-    "start": "tsx src/server.ts"
+    "start": "node dist/server.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
