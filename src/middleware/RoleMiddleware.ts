@@ -1,29 +1,29 @@
 import { Request, Response, NextFunction } from 'express'
-
-interface AuthenticatedRequest extends Request {
-    user?: {
-        userId: string
-        role: 'CUSTOMER'|'ADMIN'
-    }
-}
+import { AuthenticatedRequest } from './AuthMiddleware'
 
 export const authorizeRoles = (
     ...allowedRoles: ('CUSTOMER' | 'EMPLOYEE' | 'ADMIN')[]
 ) => {
-    return (req: Request, res: Response, next: NextFunction) => {
+    return (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): void => {
 
         const authenticatedReq = req as AuthenticatedRequest
 
         if (!authenticatedReq.user) {
-            return res.status(401).json({
+            res.status(401).json({
                 message: 'Please Login First'
             })
+            return
         }
 
         if (!allowedRoles.includes(authenticatedReq.user.role)) {
-            return res.status(403).json({
+            res.status(403).json({
                 message: 'You Do Not Have Permission'
             })
+            return
         }
 
         next()

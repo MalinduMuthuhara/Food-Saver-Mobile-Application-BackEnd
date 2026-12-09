@@ -92,8 +92,10 @@ export const deleteOutlet = async (req: Request, res: Response) => {
             })
         }
 
-        // Me outlet ekata food items thiyenawanam delete karanna denne naha
-        const hasFoodItems = await FoodItemModel.exists({ outletId: req.params.outletId })
+        
+        const hasFoodItems = await FoodItemModel.findOne()
+            .where('outletId')
+            .equals(req.params.outletId)
         if (hasFoodItems) {
             return res.status(409).json({
                 message: 'Cannot Delete. This Outlet Has Food Items. Delete Them First'

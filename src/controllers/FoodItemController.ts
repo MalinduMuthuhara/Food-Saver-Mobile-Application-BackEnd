@@ -70,7 +70,7 @@ const IMAGE_REGEX = /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/]+={0,2
 
 const validateImage = (image: unknown): { error?: string; value?: string | null } => {
     if (image === undefined) {
-        return { value: undefined }
+        return {}
     }
     if (image === null || image === '') {
         return { value: null }
@@ -194,11 +194,12 @@ export const deleteFoodItem = async (req: Request, res: Response) => {
                 message: 'Invalid Food Item Id'
             })
         }
-
-        const activeOrder = await FoodOrderModel.exists({
-            itemId: req.params.foodItemId,
-            status: 'RESERVED'
-        })
+        const activeOrder = await FoodOrderModel.findOne()
+            .where('itemId')
+            .equals(req.params.foodItemId)
+            .where('status')
+            .equals('RESERVED')
+            
         if (activeOrder) {
             return res.status(409).json({
                 message: 'Cannot Delete. This Item Has Reserved Orders'

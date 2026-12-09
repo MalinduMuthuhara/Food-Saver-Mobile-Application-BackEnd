@@ -1,6 +1,6 @@
-import{Schema,model,Document,Types}from 'mongoose'
+import{Schema,model,Types}from 'mongoose'
 
-interface IFoodOrder extends Document{
+interface IFoodOrder{
     userId:Types.ObjectId
     itemId:Types.ObjectId
     quantity:number

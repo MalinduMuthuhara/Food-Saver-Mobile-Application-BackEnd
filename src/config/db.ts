@@ -1,15 +1,26 @@
-import mongoose from 'mongoose'
+import mongoose from 'mongoose';
+
+let connectionPromise: Promise<typeof mongoose> | null = null;
 
 const connectDB = async (): Promise<void> => {
-    const uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/food-saver'
-
-    try {
-        await mongoose.connect(uri)
-        console.log('MongoDB Connected : ', mongoose.connection.name)
-    } catch (error) {
-        console.error('MongoDB connection failed : ', error)
-        process.exit(1)
+    if (mongoose.connection.readyState === 1) {
+        return;
     }
-}
+
+    if (!connectionPromise) {
+        const uri = process.env.MONGODB_URI;
+
+        if (!uri) {
+            throw new Error('MONGODB_URI Is Not Configured');
+        }
+
+        connectionPromise = mongoose.connect(uri).catch((error) => {
+            connectionPromise = null;
+            throw error;
+        });
+    }
+
+    await connectionPromise;
+};
 
 export default connectDB;

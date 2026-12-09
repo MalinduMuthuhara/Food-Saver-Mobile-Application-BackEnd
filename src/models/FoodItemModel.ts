@@ -1,6 +1,6 @@
-import{Schema,model,Document,Types} from 'mongoose'
+import{Schema,model,Types} from 'mongoose'
 
-interface IFoodItem extends Document{
+interface IFoodItem {
     outletId: Types.ObjectId
     foodName:string
     originalPrice:number

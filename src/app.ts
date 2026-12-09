@@ -1,5 +1,6 @@
 import express, { NextFunction, Request, Response } from 'express'
 import cors from 'cors'
+import connectDB from './config/db';
 
 import userRoutes from './routes/UserRoute'
 import authRoutes from './routes/AuthRoute'
@@ -9,6 +10,15 @@ import foodOrderRoute from './routes/FoodOrderRoute'
 
 
 const app = express()
+
+app.use(async (_req, _res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (error) {
+        next(error);
+    }
+});
 
 app.use(cors())
 app.use(express.json({ limit: '5mb' }))

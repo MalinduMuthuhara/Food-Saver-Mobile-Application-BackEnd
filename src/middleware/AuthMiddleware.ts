@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express'
-import jwt,{JwtPayload} from 'jsonwebtoken'
+import jwt from 'jsonwebtoken'
 
 export interface AuthenticatedRequest extends Request {
     user?: {
@@ -8,23 +8,29 @@ export interface AuthenticatedRequest extends Request {
     }
 }
 
-export const authenticateToken = (req: Request,res: Response,next: NextFunction) => {
+export const authenticateToken = (
+    req: Request,
+    res: Response,
+    next: NextFunction
+): void => {
     try {
         const authHeader = req.headers.authorization
 
         if (!authHeader || !authHeader.startsWith('Bearer ')) {
-            return res.status(401).json({
+            res.status(401).json({
                 message: 'Access Token Required'
             })
+            return
         }
 
         const token = authHeader.split(' ')[1]
         const jwtSecret = process.env.JWT_SECRET
 
         if (!token || !jwtSecret) {
-            return res.status(401).json({
+            res.status(401).json({
                 message: 'Invalid Authentication'
             })
+            return
         }
 
         const decoded = jwt.verify(token, jwtSecret)
@@ -36,24 +42,24 @@ export const authenticateToken = (req: Request,res: Response,next: NextFunction)
             typeof decoded.userId !== 'string' ||
             !['CUSTOMER', 'EMPLOYEE', 'ADMIN'].includes(decoded.role as string)
         ) {
-            return res.status(401).json({
+            res.status(401).json({
                 message: 'Invalid Token'
             })
+            return
         }
 
         const authenticatedReq = req as AuthenticatedRequest
 
         authenticatedReq.user = {
             userId: decoded.userId,
-            role: decoded.role as 'CUSTOMER'|'ADMIN'
+            role: decoded.role as 'CUSTOMER' | 'EMPLOYEE' | 'ADMIN'
         }
 
         next()
 
-    } catch (error) {
-        return res.status(401).json({
+    } catch {
+        res.status(401).json({
             message: 'Invalid or Expired Token'
         })
     }
 }
-
